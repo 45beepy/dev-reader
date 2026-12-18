@@ -1,0 +1,16 @@
+[
+  { "name": "Julia Evans", "tag": "systems", "url": "https://jvns.ca/atom.xml" },
+  { "name": "Marc Brooker", "tag": "distributed", "url": "https://brooker.co.za/blog/rss.xml" },
+  { "name": "Dan Luu", "tag": "performance", "url": "https://danluu.com/atom.xml" },
+  { "name": "Mitchell Hashimoto", "tag": "tooling", "url": "https://mitchellh.com/feed.xml" },
+  { "name": "Martin Kleppmann", "tag": "databases", "url": "https://martin.kleppmann.com/feed.xml" },
+  { "name": "Simon Willison", "tag": "ai/sqlite", "url": "https://simonwillison.net/atom/entries/" },
+  { "name": "Martin Fowler", "tag": "architecture", "url": "https://martinfowler.com/feed.atom" },
+  { "name": "Dan Abramov", "tag": "frontend", "url": "https://overreacted.io/rss.xml" },
+  { "name": "Cloudflare Blog", "tag": "big-tech", "url": "https://blog.cloudflare.com/rss/" },
+  { "name": "Netflix Tech Blog", "tag": "big-tech", "url": "https://netflixtechblog.com/feed" },
+  { "name": "GitHub Engineering", "tag": "big-tech", "url": "https://github.blog/category/engineering/feed/" },
+  { "name": "Stripe Engineering", "tag": "big-tech", "url": "https://stripe.com/blog/feed.xml" },
+  { "name": "Lobsters", "tag": "discovery", "url": "https://lobste.rs/rss" },
+  { "name": "HN (100+ pts)", "tag": "discovery", "url": "https://hnrss.org/frontpage?points=100" }
+]

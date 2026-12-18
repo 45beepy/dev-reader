@@ -1,0 +1,107 @@
+---
+import { getLatestPosts } from '../lib/fetchFeeds.js';
+
+const posts = await getLatestPosts(5);
+const tags = [...new Set(posts.map((p) => p.tag))];
+const updatedAt = new Date().toLocaleString('en-IN', {
+  timeZone: 'Asia/Kolkata',
+  dateStyle: 'medium',
+  timeStyle: 'short',
+});
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>dev-reader</title>
+    <style>
+      :root {
+        --bg: #0d0d0f;
+        --card: #151518;
+        --border: #242429;
+        --text: #e6e6eb;
+        --muted: #8e8e98;
+        --accent: #7aa2f7;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+        line-height: 1.5;
+      }
+      main { max-width: 780px; margin: 0 auto; padding: 2rem 1.25rem; }
+      header {
+        display: flex; justify-content: space-between; align-items: baseline;
+        border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1.25rem;
+      }
+      h1 { font-size: 1.25rem; margin: 0; letter-spacing: -0.02em; }
+      .updated { font-size: 0.8rem; color: var(--muted); }
+      .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+      .filter-btn {
+        background: var(--card); color: var(--muted); border: 1px solid var(--border);
+        border-radius: 6px; padding: 0.25rem 0.65rem; font-size: 0.8rem; cursor: pointer;
+      }
+      .filter-btn.active { color: var(--text); border-color: var(--accent); }
+      ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.65rem; }
+      li {
+        padding: 0.85rem 1rem; background: var(--card);
+        border: 1px solid var(--border); border-radius: 8px;
+      }
+      a { color: var(--text); text-decoration: none; font-weight: 500; }
+      a:hover { color: var(--accent); }
+      .meta {
+        margin-top: 0.3rem; font-size: 0.8rem; color: var(--muted);
+        display: flex; gap: 0.75rem; flex-wrap: wrap;
+      }
+      .tag { color: var(--accent); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>dev-reader</h1>
+        <span class="updated">Updated {updatedAt}</span>
+      </header>
+
+      <div class="filters">
+        <button class="filter-btn active" data-tag="all">all</button>
+        {tags.map((tag) => (
+          <button class="filter-btn" data-tag={tag}>{tag}</button>
+        ))}
+      </div>
+
+      <ul id="feed">
+        {posts.map((post) => (
+          <li data-tag={post.tag}>
+            <a href={post.link} target="_blank" rel="noopener noreferrer">{post.title}</a>
+            <div class="meta">
+              <span>{post.source}</span>
+              <span class="tag">#{post.tag}</span>
+              <span>{post.date.toISOString().slice(0, 10)}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </main>
+
+    <script>
+      const buttons = document.querySelectorAll('.filter-btn');
+      const items = document.querySelectorAll('#feed li');
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          buttons.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const tag = btn.getAttribute('data-tag');
+          items.forEach((item) => {
+            item.style.display =
+              tag === 'all' || item.getAttribute('data-tag') === tag ? '' : 'none';
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
