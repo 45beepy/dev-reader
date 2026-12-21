@@ -10,4 +10,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Trigger Cloudflare rebuild
-        run: curl -fsSL -X POST "${{ secrets.refresh }}"
+        run: curl -fsSL -X POST "${{ secrets.REFRESH }}"
