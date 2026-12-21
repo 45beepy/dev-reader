@@ -1,8 +1,8 @@
 ---
-import { getLatestPosts } from '../lib/fetchFeeds.js';
+import { getGroupedPosts } from '../lib/fetchFeeds.js';
 
-const posts = await getLatestPosts(5);
-const tags = [...new Set(posts.map((p) => p.tag))];
+const groups = await getGroupedPosts(5);
+const tags = [...new Set(groups.map((g) => g.tag))];
 const updatedAt = new Date().toLocaleString('en-IN', {
   timeZone: 'Asia/Kolkata',
   dateStyle: 'medium',
@@ -46,18 +46,132 @@ const updatedAt = new Date().toLocaleString('en-IN', {
         border-radius: 6px; padding: 0.25rem 0.65rem; font-size: 0.8rem; cursor: pointer;
       }
       .filter-btn.active { color: var(--text); border-color: var(--accent); }
-      ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.65rem; }
-      li {
-        padding: 0.85rem 1rem; background: var(--card);
-        border: 1px solid var(--border); border-radius: 8px;
+
+      #feed { display: grid; gap: 0.85rem; }
+
+      .group {
+        --tint: var(--border);
+        --line: color-mix(in srgb, var(--tint) 55%, var(--border));
       }
-      a { color: var(--text); text-decoration: none; font-weight: 500; }
-      a:hover { color: var(--accent); }
+
+      .card {
+        padding: 0.85rem 1rem;
+        background: var(--card);
+        border: 1px solid color-mix(in srgb, var(--tint) 42%, var(--border));
+        border-radius: 8px;
+        transition: border-color 0.15s ease;
+      }
+      .card:hover {
+        border-color: color-mix(in srgb, var(--tint) 68%, var(--border));
+      }
+      .card a {
+        color: var(--text);
+        text-decoration: none;
+        font-weight: 500;
+      }
+      .card a:hover { color: var(--accent); }
       .meta {
-        margin-top: 0.3rem; font-size: 0.8rem; color: var(--muted);
-        display: flex; gap: 0.75rem; flex-wrap: wrap;
+        margin-top: 0.3rem;
+        font-size: 0.8rem;
+        color: var(--muted);
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        align-items: center;
       }
       .tag { color: var(--accent); }
+
+      /* Tree container below parent card */
+      .tree {
+        margin-left: 1.15rem;
+        padding-left: 1rem;
+        border-left: 1px solid var(--line);
+      }
+
+      .toggle-wrap {
+        position: relative;
+        padding-top: 0.45rem;
+      }
+      .toggle-wrap::before {
+        content: "";
+        position: absolute;
+        left: -1rem;
+        top: 1.1rem;
+        width: 0.75rem;
+        height: 1px;
+        background: var(--line);
+      }
+
+      .toggle-btn {
+        background: transparent;
+        color: var(--muted);
+        border: 1px solid color-mix(in srgb, var(--tint) 38%, var(--border));
+        border-radius: 6px;
+        padding: 0.2rem 0.6rem;
+        font-size: 0.76rem;
+        cursor: pointer;
+        font-family: inherit;
+        transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      }
+      .toggle-btn:hover {
+        color: var(--text);
+        background: var(--card);
+        border-color: color-mix(in srgb, var(--tint) 68%, var(--border));
+      }
+
+      .sub-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 0.45rem;
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        transition: max-height 0.25s ease, opacity 0.2s ease, margin-top 0.2s ease;
+      }
+      .group.open .sub-list {
+        max-height: 800px;
+        opacity: 1;
+        margin-top: 0.5rem;
+      }
+
+      .sub-item {
+        position: relative;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 1rem;
+        padding: 0.55rem 0.8rem;
+        background: color-mix(in srgb, var(--card) 75%, var(--bg));
+        border: 1px solid color-mix(in srgb, var(--tint) 28%, var(--border));
+        border-radius: 6px;
+      }
+      .sub-item::before {
+        content: "";
+        position: absolute;
+        left: -1rem;
+        top: 50%;
+        width: 1rem;
+        height: 1px;
+        background: var(--line);
+      }
+      .sub-item a {
+        color: var(--text);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 450;
+      }
+      .sub-item a:hover { color: var(--accent); }
+      .sub-date {
+        font-size: 0.75rem;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      @media (max-width: 560px) {
+        .sub-item { flex-direction: column; gap: 0.2rem; }
+      }
     </style>
   </head>
   <body>
@@ -74,32 +188,77 @@ const updatedAt = new Date().toLocaleString('en-IN', {
         ))}
       </div>
 
-      <ul id="feed">
-        {posts.map((post) => (
-          <li data-tag={post.tag}>
-            <a href={post.link} target="_blank" rel="noopener noreferrer">{post.title}</a>
-            <div class="meta">
-              <span>{post.source}</span>
-              <span class="tag">#{post.tag}</span>
-              <span>{post.date.toISOString().slice(0, 10)}</span>
-            </div>
-          </li>
+      <div id="feed">
+        {groups.map((group) => (
+          <section
+            class="group"
+            data-tag={group.tag}
+            style={group.color ? `--tint: ${group.color};` : undefined}
+          >
+            <article class="card">
+              <a href={group.latest.link} target="_blank" rel="noopener noreferrer">
+                {group.latest.title}
+              </a>
+              <div class="meta">
+                <span>{group.source}</span>
+                <span class="tag">#{group.tag}</span>
+                <span>{group.latest.date.toISOString().slice(0, 10)}</span>
+              </div>
+            </article>
+
+            {group.more.length > 0 && (
+              <div class="tree">
+                <ul class="sub-list">
+                  {group.more.map((post) => (
+                    <li class="sub-item">
+                      <a href={post.link} target="_blank" rel="noopener noreferrer">
+                        {post.title}
+                      </a>
+                      <span class="sub-date">{post.date.toISOString().slice(0, 10)}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div class="toggle-wrap">
+                  <button
+                    class="toggle-btn"
+                    type="button"
+                    aria-expanded="false"
+                    data-count={group.more.length}
+                  >
+                    +{group.more.length} more
+                  </button>
+                </div>
+              </div>
+            )}
+          </section>
         ))}
-      </ul>
+      </div>
     </main>
 
     <script>
-      const buttons = document.querySelectorAll('.filter-btn');
-      const items = document.querySelectorAll('#feed li');
-      buttons.forEach((btn) => {
+      const filterButtons = document.querySelectorAll('.filter-btn');
+      const groups = document.querySelectorAll('#feed .group');
+
+      filterButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
-          buttons.forEach((b) => b.classList.remove('active'));
+          filterButtons.forEach((b) => b.classList.remove('active'));
           btn.classList.add('active');
           const tag = btn.getAttribute('data-tag');
-          items.forEach((item) => {
-            item.style.display =
-              tag === 'all' || item.getAttribute('data-tag') === tag ? '' : 'none';
+          groups.forEach((group) => {
+            group.style.display =
+              tag === 'all' || group.getAttribute('data-tag') === tag ? '' : 'none';
           });
+        });
+      });
+
+      document.querySelectorAll('.toggle-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const group = btn.closest('.group');
+          const isOpen = group.classList.toggle('open');
+          const count = btn.getAttribute('data-count');
+          btn.setAttribute('aria-expanded', String(isOpen));
+          btn.textContent = isOpen ? 'Hide' : `+${count} more`;
         });
       });
     </script>
