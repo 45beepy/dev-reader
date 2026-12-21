@@ -7,10 +7,11 @@
   { "name": "Simon Willison", "tag": "ai/sqlite", "url": "https://simonwillison.net/atom/entries/" },
   { "name": "Martin Fowler", "tag": "architecture", "url": "https://martinfowler.com/feed.atom" },
   { "name": "Dan Abramov", "tag": "frontend", "url": "https://overreacted.io/rss.xml" },
-  { "name": "Cloudflare Blog", "tag": "big-tech", "url": "https://blog.cloudflare.com/rss/" },
-  { "name": "Netflix Tech Blog", "tag": "big-tech", "url": "https://netflixtechblog.com/feed" },
-  { "name": "GitHub Engineering", "tag": "big-tech", "url": "https://github.blog/category/engineering/feed/" },
-  { "name": "Stripe Engineering", "tag": "big-tech", "url": "https://stripe.com/blog/feed.xml" },
-  { "name": "Lobsters", "tag": "discovery", "url": "https://lobste.rs/rss" },
-  { "name": "HN (100+ pts)", "tag": "discovery", "url": "https://hnrss.org/frontpage?points=100" }
+  { "name": "Hacker News", "tag": "discovery", "url": "https://news.ycombinator.com/rss" },
+  { "name": "Reddit Programming", "tag": "discovery", "url": "https://www.reddit.com/r/programming/.rss" },
+  { "name": "Reddit Systems", "tag": "discovery", "url": "https://www.reddit.com/r/sysadmin/.rss" },
+  { "name": "Reddit DevOps", "tag": "discovery", "url": "https://www.reddit.com/r/devops/.rss" },
+  { "name": "thisisvoid", "tag": "systems", "url": "https://www.thisisvoid.in/feed.xml" },
+  { "name": "Manikandan Arjunan", "tag": "backend", "url": "https://manikandanarjunan.com/index.xml" },
+  { "name": "psankar (/dev/random)", "tag": "software", "url": "https://psankar.blogspot.com/feeds/posts/default?alt=rss" }
 ]
