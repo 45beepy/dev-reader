@@ -1,0 +1,13 @@
+﻿name: Rebuild dev-reader
+
+on:
+  schedule:
+    - cron: "0 */12 * * *" # every 12 hours (5:30 AM & 5:30 PM IST)
+  workflow_dispatch:       # lets you trigger manually
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Cloudflare rebuild
+        run: curl -fsSL -X POST "${{ secrets.refresh }}"
